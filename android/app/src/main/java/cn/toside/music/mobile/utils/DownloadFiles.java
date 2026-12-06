@@ -204,7 +204,8 @@ final class DownloadFiles {
     }
   }
 
-  private static Result saveToTree(Context context, File source, String name, String type,
+  // Serialize SAF exports so concurrent tasks cannot make decisions from the same stale directory snapshot.
+  private static synchronized Result saveToTree(Context context, File source, String name, String type,
                                    Uri tree) throws Exception {
     List<String> segments = tree.getPathSegments();
     if (!DocumentsContract.isTreeUri(tree) || tree.getAuthority() == null
