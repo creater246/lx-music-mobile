@@ -147,6 +147,9 @@ final class DownloadFiles {
         ownedTemporary = Os.fstat(descriptor);
         copy(source, output);
         output.getFD().sync();
+      } finally {
+        // Android FileOutputStream(FileDescriptor) borrows the fd opened by Os.open.
+        if (descriptor.valid()) Os.close(descriptor);
       }
       // Reserve a final name only after the complete audio has been written and synced.
       return publishPrivateFile(temporary, ownedTemporary, name, directory);
@@ -170,8 +173,10 @@ final class DownloadFiles {
       StructStat ownedReservation = null;
       boolean saved = false;
       try {
-        try (FileOutputStream reservation = new FileOutputStream(descriptor)) {
-          ownedReservation = Os.fstat(reservation.getFD());
+        try {
+          ownedReservation = Os.fstat(descriptor);
+        } finally {
+          if (descriptor.valid()) Os.close(descriptor);
         }
         if (!isOwnedFile(temporary, ownedTemporary) || !isOwnedFile(target, ownedReservation)) {
           throw new IOException("Download publication path changed unexpectedly");
@@ -198,7 +203,7 @@ final class DownloadFiles {
   private static void removeOwnedFile(File target, StructStat ownedFile) {
     if (ownedFile == null) return;
     try {
-      if (isOwnedFile(target, ownedFile)) Os.unlink(target.getAbsolutePath());
+      if (isOwnedFile(target, ownedFile)) Os.remove(target.getAbsolutePath());
     } catch (ErrnoException e) {
       if (e.errno != OsConstants.ENOENT) Log.w(TAG, "Could not remove incomplete download", e);
     }
