@@ -1,0 +1,55 @@
+name: Build download APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check download lifecycle and media validation
+        run: node --test scripts/test-download.cjs
+      - name: Check download code style
+        run: >-
+          npx eslint
+          src/core/download src/store/download src/utils/downloadFiles.ts
+          src/components/DownloadModal
+          src/components/OnlineList/index.tsx src/components/OnlineList/ListMenu.tsx
+          src/screens/Home/Views/Download/index.tsx
+          src/screens/Home/Views/Mylist/MusicList/index.tsx src/screens/Home/Views/Mylist/MusicList/ListMenu.tsx
+          src/screens/Home/Horizontal/Main.tsx src/screens/Home/Vertical/Main.tsx
+          src/config/constant.ts
+      - name: Build standalone APK for testing
+        working-directory: android
+        env:
+          DISABLE_SVG: '1'
+        run: >-
+          ./gradlew assembleRelease --no-daemon --max-workers=2
+          -PreactNativeArchitectures=arm64-v8a
+          -PMYAPP_UPLOAD_STORE_FILE=debug.keystore
+          -PMYAPP_UPLOAD_KEY_ALIAS=androiddebugkey
+          -PMYAPP_UPLOAD_STORE_PASSWORD=android
+          -PMYAPP_UPLOAD_KEY_PASSWORD=android
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lx-music-mobile-1.9.4-download-arm64
+          path: android/app/build/outputs/apk/release/*arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 14

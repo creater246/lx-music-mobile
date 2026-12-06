@@ -8,6 +8,7 @@ on:
 jobs:
   Android:
     name: Android
+    if: github.repository == 'lyswhut/lx-music-mobile'
     runs-on: ubuntu-latest
     steps:
       - name: Check out git repository

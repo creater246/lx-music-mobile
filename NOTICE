@@ -1,0 +1,26 @@
+LX Music Mobile — download feature in the creater246 fork
+
+Based on LX Music Mobile v1.9.4 by lyswhut and contributors.
+Original project: https://github.com/lyswhut/lx-music-mobile
+The project's Apache-2.0 LICENSE is retained.
+
+Download design references consulted (Apache-2.0 projects):
+- followingthewind/lxmusic-android-download
+  https://github.com/followingthewind/lxmusic-android-download
+  Reference commit: 81b09c0fe64f242893c937370480481d8ab920f1
+- iamVovaLU/ALXMusic
+  https://github.com/iamVovaLU/ALXMusic
+  Reference commit: 47af0dfbd8abd39f2d28b1d9a3127cef9b81d561
+
+The download queue, lifecycle handling, UI integration, Android file export,
+and regression checks were implemented for this fork on the v1.9.4 baseline.
+Reference branches were not merged wholesale. Unrelated audio effects,
+source changes, player rewrites and dependency version changes are excluded.
+Modifications include source+song+quality identity, serialized snapshot commits,
+callback isolation, audio validation, exclusive file publication and SAF export.
+See doc/downloads.md for usage, limitations and reference details.
+
+A narrowly scoped postinstall patch to react-native-fs 2.20.0 preserves
+configured connection/read timeouts in its explicit Android redirect branch.
+react-native-fs: https://github.com/itinance/react-native-fs (MIT License).
+Its original package license and notices remain in the dependency.

@@ -334,6 +334,33 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   //  }
 
   @ReactMethod
+  public void getDownloadDirectory(Promise promise) {
+    new Thread(() -> {
+      try {
+        promise.resolve(DownloadFiles.getDirectory(reactContext));
+      } catch (Exception e) {
+        promise.reject("DOWNLOAD_DIRECTORY_UNAVAILABLE", e);
+      }
+    }).start();
+  }
+
+  @ReactMethod
+  public void saveDownloadFile(String tempPath, String fileName, String mimeType,
+                               String directory, Promise promise) {
+    new Thread(() -> {
+      try {
+        DownloadFiles.Result saved = DownloadFiles.save(reactContext, tempPath, fileName, mimeType, directory);
+        WritableMap result = Arguments.createMap();
+        result.putString("path", saved.path);
+        result.putString("fileName", saved.fileName);
+        promise.resolve(result);
+      } catch (Exception e) {
+        promise.reject("DOWNLOAD_SAVE_FAILED", e);
+      }
+    }).start();
+  }
+
+  @ReactMethod
   public void getWindowSize(Promise promise) {
     WritableMap params = Arguments.createMap();
 
